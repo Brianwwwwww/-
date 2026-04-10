@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吳家苦茶園 — 後台管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #F5F2EE;
+  --sur:    #FFFFFF;
+  --bdr:    #E5DDD3;
+  --ink:    #1C1208;
+  --earth:  #5C3A1A;
+  --gold:   #B8893A;
+  --mist:   #8A7560;
+  --green:  #2A5A18;
+  --gbg:    #EAF3DE;
+  --amber:  #854F0B;
+  --abg:    #FEF3E2;
+  --red:    #B02020;
+  --rbg:    #FDEAEA;
+  --sidebar: 210px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans TC', sans-serif; font-size: 14px; font-weight: 300; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; -webkit-font-smoothing: antialiased; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar); flex-shrink: 0;
+  background: #1C1208; display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.sb-logo { padding: 22px 18px 18px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.sb-logo-main { font-size: 14px; font-weight: 400; color: #E2C37A; letter-spacing: .08em; margin-bottom: 3px; }
+.sb-logo-sub  { font-size: 10px; color: rgba(226,195,122,.3); letter-spacing: .1em; }
+.sb-nav { padding: 12px 0; flex: 1; }
+.sb-group { font-size: 9px; color: rgba(226,195,122,.22); letter-spacing: .16em; text-transform: uppercase; padding: 14px 18px 5px; }
+.sb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px; cursor: pointer;
+  color: rgba(226,195,122,.4); font-size: 13px;
+  transition: all .15s; border: none; background: none;
+  width: 100%; text-align: left;
+}
+.sb-item:hover  { color: #E2C37A; background: rgba(255,255,255,.04); }
+.sb-item.active { color: #E2C37A; background: rgba(255,255,255,.07); }
+.sb-icon { width: 15px; height: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sb-foot { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,.06); font-size: 11px; color: rgba(226,195,122,.2); line-height: 1.6; }
+.sb-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; }
+.sb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.sb-dot.err { background: var(--red); }
+.sb-dot.warn { background: var(--gold); }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  background: var(--sur); border-bottom: 1px solid var(--bdr);
+  padding: 0 24px; height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10; flex-shrink: 0;
+}
+.topbar-title { font-size: 15px; font-weight: 500; color: var(--ink); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 3px; font-size: 11px; font-weight: 400; }
+.badge-saved  { background: var(--gbg); color: var(--green); }
+.badge-unsaved{ background: var(--abg); color: var(--amber); }
+.badge-saving { background: #E6F1FB; color: #185FA5; }
+.badge-error  { background: var(--rbg); color: var(--red); }
+.btn-save {
+  padding: 7px 20px; background: var(--ink); color: #F5F2EE;
+  font-size: 13px; letter-spacing: .04em; border: none;
+  border-radius: 3px; cursor: pointer; transition: background .15s;
+}
+.btn-save:hover { background: var(--earth); }
+.btn-save:disabled { opacity: .5; cursor: default; }
+
+.content { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+/* ── CARD ── */
+.card { background: var(--sur); border: 1px solid var(--bdr); border-radius: 8px; overflow: hidden; margin-bottom: 18px; }
+.card:last-child { margin-bottom: 0; }
+.card-hd { padding: 13px 18px; border-bottom: 1px solid var(--bdr); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+.card-hint  { font-size: 11px; color: var(--mist); }
+.card-body  { padding: 18px; }
+
+/* ── FORM ── */
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+label { display: block; font-size: 11px; color: var(--mist); letter-spacing: .04em; margin-bottom: 5px; }
+input[type=text], input[type=number], input[type=email], textarea, select {
+  width: 100%; padding: 9px 12px;
+  border: 1px solid var(--bdr); border-radius: 4px;
+  background: var(--bg); color: var(--ink);
+  font-family: 'Noto Sans TC', sans-serif; font-size: 14px; font-weight: 300;
+  transition: border-color .15s; outline: none; resize: vertical;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--gold); background: #fff; }
+textarea { min-height: 80px; line-height: 1.75; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ── PHOTO UPLOAD ── */
+.photo-zone {
+  border: 1.5px dashed var(--bdr); border-radius: 6px;
+  padding: 20px 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  cursor: pointer; transition: border-color .15s; background: var(--bg);
+}
+.photo-zone:hover { border-color: var(--gold); }
+.photo-zone input[type=file] { display: none; }
+.photo-preview { width: 100%; aspect-ratio: 16/9; border-radius: 4px; overflow: hidden; margin-bottom: 4px; display: none; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-preview.show { display: block; }
+.photo-thumb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.ph-thumb {
+  aspect-ratio: 4/3; border-radius: 4px; overflow: hidden;
+  background: var(--bg); border: 1px solid var(--bdr);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; cursor: pointer; position: relative;
+}
+.ph-thumb:hover .ph-ov { opacity: 1; }
+.ph-ov { position: absolute; inset: 0; background: rgba(28,18,8,.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; font-size: 12px; color: #fff; }
+.ph-label { font-size: 11px; color: var(--mist); }
+.upload-hint { font-size: 12px; color: var(--mist); text-align: center; line-height: 1.6; }
+.upload-btn { padding: 5px 14px; border: 1px solid var(--bdr); border-radius: 3px; background: var(--sur); color: var(--earth); font-size: 12px; cursor: pointer; }
+
+/* ── PROGRESS CONTROL ── */
+.prog-display { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.prog-n { font-size: 22px; font-weight: 400; color: var(--ink); }
+.prog-pct { font-size: 14px; color: var(--gold); font-weight: 400; }
+.prog-bar { height: 3px; background: var(--bdr); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width .3s; }
+input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--gold); }
+
+/* ── STATS ── */
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+.stat-card { background: var(--sur); border: 1px solid var(--bdr); border-radius: 8px; padding: 14px 18px; }
+.stat-l { font-size: 11px; color: var(--mist); letter-spacing: .05em; margin-bottom: 6px; }
+.stat-v { font-size: 26px; font-weight: 400; color: var(--ink); line-height: 1; }
+.stat-n { font-size: 11px; color: var(--gold); margin-top: 4px; }
+
+/* ── FIREBASE STATUS ── */
+.fb-setup {
+  background: var(--abg); border: 1px solid rgba(133,79,11,.2);
+  border-radius: 8px; padding: 16px 18px; margin-bottom: 18px;
+  font-size: 13px; color: var(--amber); line-height: 1.7;
+}
+.fb-setup.connected { background: var(--gbg); border-color: rgba(42,90,24,.2); color: var(--green); }
+.fb-setup code { font-size: 12px; background: rgba(0,0,0,.06); padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  padding: 12px 20px; border-radius: 6px;
+  background: var(--ink); color: #E2C37A;
+  font-size: 13px; letter-spacing: .04em;
+  opacity: 0; transform: translateY(8px);
+  transition: all .3s; pointer-events: none; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 860px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  body { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; }
+  .sb-logo { border-bottom: none; flex: 1; padding: 12px 16px; }
+  .sb-nav  { display: flex; flex-direction: row; flex-wrap: wrap; padding: 6px; }
+  .sb-group { display: none; }
+  .sb-item  { padding: 7px 12px; border-radius: 4px; }
+  .sb-foot  { display: none; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-main">吳家苦茶園</div>
+    <div class="sb-logo-sub">內容管理後台</div>
+    <div class="sb-status" id="fb-status-dot">
+      <span class="sb-dot warn" id="statusDot"></span>
+      <span id="statusText" style="color:rgba(226,195,122,.4)">Firebase 未連線</span>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-group">首頁內容</div>
+    <button class="sb-item active" onclick="show('hero',this)">
+      <span class="sb-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4 6h8M4 9h5"/></svg></span>主視覺
+    </button>
+    <button class="sb-item" onclick="show('story',this)">
+      <span class="sb-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h12v12H2z" rx="1"/><path d="M5 6h6M5 9h4"/></svg></span>品牌故事
+    </button>
+    <button class="sb-item" onclick="show('preorder',this)">
+      <span class="sb-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12l-1 9H3L2 4z"/><path d="M6 4V3a2 2 0 014 0v1"/></svg></span>預購設定
+    </button>
+    <button class="sb-item" onclick="show('photos',this)">
+      <span class="sb-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="14" height="12" rx="2"/><circle cx="5" cy="7" r="1.5"/><path d="M15 12l-4-4-5 5"/></svg></span>照片管理
+    </button>
+    <div class="sb-group">設定</div>
+    <button class="sb-item" onclick="show('firebase',this)">
+      <span class="sb-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg></span>Firebase 設定
+    </button>
+  </nav>
+  <div class="sb-foot">2025 秋冬季<br>限量預購制</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topTitle">主視覺</div>
+    <div class="topbar-right">
+      <span class="badge badge-saved" id="saveBadge">已儲存</span>
+      <button class="btn-save" id="saveBtn" onclick="saveAll()">儲存到網站</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── HERO PANEL ── -->
+    <div class="panel active" id="panel-hero">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-hd"><span class="card-title">主標題</span><span class="card-hint">首頁最大的字</span></div>
+          <div class="card-body">
+            <div class="field"><label>第一行</label><input type="text" id="heroH1L1" value="阿公種下的樹" oninput="dirty()"></div>
+            <div class="field"><label>強調行（橘色字）</label><input type="text" id="heroH1Em" value="二十年後" oninput="dirty()"></div>
+            <div class="field"><label>第三行</label><input type="text" id="heroH1L3" value="結了果" oninput="dirty()"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="card-title">副文字</span></div>
+          <div class="card-body">
+            <div class="field"><label>頂部小標籤</label><input type="text" id="heroEyebrow" value="2025 秋冬採收季 · 候補名單開放中" oninput="dirty()"></div>
+            <div class="field"><label>說明段落</label><textarea id="heroBody" oninput="dirty()">1975 年，吳家阿公阿嬤在山坡上一顆一顆親手種下苦茶樹。五十年過去，那片山坡的樹已超過二十年樹齡。產量看天，不看訂單。</textarea></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span class="card-title">底部三格數字</span><span class="card-hint">Hero 區下方統計欄</span></div>
+        <div class="card-body">
+          <div class="row2" style="grid-template-columns:1fr 1fr 1fr;gap:16px">
+            <div>
+              <div class="field"><label>數字 1</label><input type="text" id="stat1N" value="50 年" oninput="dirty()"></div>
+              <div class="field"><label>說明 1</label><input type="text" id="stat1L" value="家族農園" oninput="dirty()"></div>
+            </div>
+            <div>
+              <div class="field"><label>數字 2</label><input type="text" id="stat2N" value="20 年+" oninput="dirty()"></div>
+              <div class="field"><label>說明 2</label><input type="text" id="stat2L" value="苦茶樹樹齡" oninput="dirty()"></div>
+            </div>
+            <div>
+              <div class="field"><label>數字 3</label><input type="text" id="stat3N" value="秋冬限量" oninput="dirty()"></div>
+              <div class="field"><label>說明 3</label><input type="text" id="stat3L" value="預購制出貨" oninput="dirty()"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STORY PANEL ── -->
+    <div class="panel" id="panel-story">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">品牌故事文字</span></div>
+        <div class="card-body">
+          <div class="field"><label>故事標題</label><input type="text" id="storyTitle" value="一顆一顆，親手種下" oninput="dirty()"></div>
+          <div class="field"><label>第一段</label><textarea id="storyP1" oninput="dirty()">1975 年，吳家阿公阿嬤在台灣南部的山坡上，用雙手種下第一批苦茶樹苗。那個年代沒有農藥、沒有進口油，只有對土地的信任與耐心。</textarea></div>
+          <div class="field"><label>引言（大字引號）</label><textarea id="storyQuote" oninput="dirty()" style="min-height:60px">「好的油不用說，吃了就知道。」</textarea></div>
+          <div class="field"><label>引言來源</label><input type="text" id="storyCite" value="— 吳家阿公" oninput="dirty()"></div>
+          <div class="field"><label>第二段</label><textarea id="storyP2" oninput="dirty()">苦茶樹要超過二十年才能結出最飽滿的果實。我們從不催生長，讓每一棵樹按自己的節奏成熟。今天，那片山坡的每一棵樹都已超過二十歲。</textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PREORDER PANEL ── -->
+    <div class="panel" id="panel-preorder">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-hd"><span class="card-title">預購進度條</span><span class="card-hint">首頁即時顯示</span></div>
+          <div class="card-body">
+            <div class="row2">
+              <div class="field"><label>總量（瓶）</label><input type="number" id="totalQty" value="500" oninput="updateProg()"></div>
+              <div class="field"><label>已候補數</label><input type="number" id="soldQty" value="190" oninput="updateProg()"></div>
+            </div>
+            <div class="prog-display" style="margin-top:14px">
+              <span class="prog-n" id="progText">190 / 500</span>
+              <span class="prog-pct" id="progPct">38%</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:38%"></div></div>
+            <div class="field" style="margin-top:14px"><label>進度條下方說明文字</label><input type="text" id="progressNote" value="已有 190 人登記候補 · 隨時可取消" oninput="dirty()"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="card-title">預購標題與說明</span></div>
+          <div class="card-body">
+            <div class="field"><label>區塊標題</label><textarea id="preorderTitle" oninput="dirty()" style="min-height:60px">今年的採收
+秋天才開始</textarea></div>
+            <div class="field"><label>說明段落</label><textarea id="preorderBody" oninput="dirty()">苦茶籽秋季採收，現在加入候補名單，採收完成後第一時間通知你開放預購。限量不備庫存，先到先得。</textarea></div>
+            <div class="field"><label>流程說明（底部框框）</label><textarea id="preorderNote" oninput="dirty()">登記後不需立刻付款。採收完成後通知你確認訂單、付訂金 50% 鎖單，出貨前付尾款。每瓶附採收日期、批次編號與手寫感謝卡。</textarea></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PHOTOS PANEL ── -->
+    <div class="panel" id="panel-photos">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-hd"><span class="card-title">照片 1 — 主視覺 Hero</span><span class="card-hint">橫向全寬，建議山坡全景</span></div>
+          <div class="card-body">
+            <div class="photo-preview" id="prev1"><img id="prevImg1" src="" alt=""></div>
+            <label class="photo-zone" id="zone1" onclick="document.getElementById('file1').click()">
+              <input type="file" id="file1" accept="image/*" onchange="previewPhoto(this,'prev1','prevImg1','zone1')">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--mist)" stroke-width="1.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span class="upload-hint">點擊選擇照片<br>JPG / PNG · 建議 2MB 以下</span>
+              <span class="upload-btn">選擇檔案</span>
+            </label>
+            <p style="font-size:12px;color:var(--mist);margin-top:10px;line-height:1.6">儲存後自動上傳至 Firebase Storage 並顯示在首頁</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="card-title">照片 2 — 品牌故事</span><span class="card-hint">直向，建議阿公阿嬤或農園老照</span></div>
+          <div class="card-body">
+            <div class="photo-preview" id="prev2"><img id="prevImg2" src="" alt=""></div>
+            <label class="photo-zone" id="zone2" onclick="document.getElementById('file2').click()">
+              <input type="file" id="file2" accept="image/*" onchange="previewPhoto(this,'prev2','prevImg2','zone2')">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--mist)" stroke-width="1.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span class="upload-hint">點擊選擇照片<br>JPG / PNG · 建議 2MB 以下</span>
+              <span class="upload-btn">選擇檔案</span>
+            </label>
+            <p style="font-size:12px;color:var(--mist);margin-top:10px;line-height:1.6">儲存後自動上傳並更新故事區塊照片</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FIREBASE SETUP PANEL ── -->
+    <div class="panel" id="panel-firebase">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">Firebase 連線設定</span><span class="card-hint">只需設定一次</span></div>
+        <div class="card-body">
+          <div class="fb-setup" id="fbSetupMsg">
+            Firebase 尚未連線。填入設定後點「儲存設定」，後台即可真正存檔。<br>
+            設定來源：<code>Firebase Console → 專案設定 → 你的應用程式</code>
+          </div>
+          <div class="row2">
+            <div class="field"><label>API Key</label><input type="text" id="fbApiKey" placeholder="AIzaSy..." oninput="dirty()"></div>
+            <div class="field"><label>Auth Domain</label><input type="text" id="fbAuthDomain" placeholder="your-app.firebaseapp.com" oninput="dirty()"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Project ID</label><input type="text" id="fbProjectId" placeholder="your-project-id" oninput="dirty()"></div>
+            <div class="field"><label>Storage Bucket</label><input type="text" id="fbStorageBucket" placeholder="your-app.appspot.com" oninput="dirty()"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Messaging Sender ID</label><input type="text" id="fbSenderId" placeholder="123456789" oninput="dirty()"></div>
+            <div class="field"><label>App ID</label><input type="text" id="fbAppId" placeholder="1:123:web:abc" oninput="dirty()"></div>
+          </div>
+          <button onclick="saveFbConfig()" style="margin-top:14px;padding:10px 24px;background:var(--ink);color:#F5F2EE;border:none;border-radius:3px;font-size:13px;cursor:pointer;letter-spacing:.04em">儲存 Firebase 設定並連線</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span class="card-title">Firestore 資料結構說明</span><span class="card-hint">給你的工程師朋友看</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--mist);line-height:1.8;margin-bottom:14px">
+            在 Firebase Console 的 Firestore 建立以下結構，後台所有欄位就會正確對應到首頁：
+          </p>
+          <pre style="background:var(--bg);border:1px solid var(--bdr);border-radius:4px;padding:14px;font-size:12px;color:var(--earth);line-height:1.8;overflow-x:auto">Collection: site
+  Document: content
+    heroEyebrow:   string
+    heroH1L1:      string
+    heroH1Em:      string
+    heroH1L3:      string
+    heroBody:      string
+    stat1N / stat1L / stat2N / stat2L / stat3N / stat3L: string
+    storyTitle:    string
+    storyP1:       string
+    storyQuote:    string
+    storyCite:     string
+    storyP2:       string
+    preorderTitle: string
+    preorderBody:  string
+    progressNote:  string
+    preorderNote:  string
+    progressPct:   number
+    heroPhotoUrl:  string  ← Firebase Storage URL
+    storyPhotoUrl: string  ← Firebase Storage URL</pre>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  /* ── 從 localStorage 讀取上次儲存的 config ── */
+  let app, db, storage;
+
+  function initFb(config) {
+    try {
+      app     = getApps().length ? getApps()[0] : initializeApp(config);
+      db      = getFirestore(app);
+      storage = getStorage(app);
+      setStatus(true);
+      return true;
+    } catch(e) {
+      setStatus(false, e.message);
+      return false;
+    }
+  }
+
+  function setStatus(ok, msg) {
+    const dot  = document.getElementById("statusDot");
+    const text = document.getElementById("statusText");
+    const box  = document.getElementById("fbSetupMsg");
+    if (ok) {
+      dot.className  = "sb-dot";
+      text.textContent = "Firebase 已連線";
+      text.style.color = "rgba(168,200,112,.7)";
+      if (box) { box.className = "fb-setup connected"; box.textContent = "Firebase 已連線，儲存按鈕會直接更新官網內容。"; }
+    } else {
+      dot.className  = "sb-dot warn";
+      text.textContent = "Firebase 未連線";
+      text.style.color = "rgba(226,195,122,.4)";
+    }
+  }
+
+  /* 頁面載入時嘗試從 localStorage 初始化 */
+  const saved = localStorage.getItem("wufamily_fb_config");
+  if (saved) {
+    try { initFb(JSON.parse(saved)); } catch(e) {}
+  }
+
+  /* 儲存 Firebase 設定 */
+  window.saveFbConfig = function() {
+    const config = {
+      apiKey:            document.getElementById("fbApiKey").value.trim(),
+      authDomain:        document.getElementById("fbAuthDomain").value.trim(),
+      projectId:         document.getElementById("fbProjectId").value.trim(),
+      storageBucket:     document.getElementById("fbStorageBucket").value.trim(),
+      messagingSenderId: document.getElementById("fbSenderId").value.trim(),
+      appId:             document.getElementById("fbAppId").value.trim(),
+    };
+    if (!config.projectId) { toast("請填入 Project ID"); return; }
+    localStorage.setItem("wufamily_fb_config", JSON.stringify(config));
+    const ok = initFb(config);
+    toast(ok ? "Firebase 連線成功！" : "連線失敗，請確認設定");
+  };
+
+  /* ── 儲存所有文字到 Firestore ── */
+  window.saveAll = async function() {
+    const btn   = document.getElementById("saveBtn");
+    const badge = document.getElementById("saveBadge");
+    badge.className   = "badge badge-saving";
+    badge.textContent = "儲存中…";
+    btn.disabled = true;
+
+    const total = parseInt(document.getElementById("totalQty")?.value) || 500;
+    const sold  = parseInt(document.getElementById("soldQty")?.value)  || 0;
+    const pct   = Math.round(sold / total * 100);
+
+    const data = {
+      heroEyebrow:   v("heroEyebrow"),
+      heroH1L1:      v("heroH1L1"),
+      heroH1Em:      v("heroH1Em"),
+      heroH1L3:      v("heroH1L3"),
+      heroBody:      v("heroBody"),
+      stat1N: v("stat1N"), stat1L: v("stat1L"),
+      stat2N: v("stat2N"), stat2L: v("stat2L"),
+      stat3N: v("stat3N"), stat3L: v("stat3L"),
+      storyTitle:    v("storyTitle"),
+      storyP1:       v("storyP1"),
+      storyQuote:    v("storyQuote"),
+      storyCite:     v("storyCite"),
+      storyP2:       v("storyP2"),
+      preorderTitle: v("preorderTitle"),
+      preorderBody:  v("preorderBody"),
+      progressNote:  v("progressNote"),
+      preorderNote:  v("preorderNote"),
+      progressPct:   pct,
+      updatedAt:     new Date().toISOString(),
+    };
+
+    /* 上傳照片（若有選擇） */
+    const file1 = document.getElementById("file1")?.files[0];
+    const file2 = document.getElementById("file2")?.files[0];
+    if (db && file1) { data.heroPhotoUrl  = await uploadPhoto(file1, "hero"); }
+    if (db && file2) { data.storyPhotoUrl = await uploadPhoto(file2, "story"); }
+
+    /* 存入 Firestore 或 localStorage fallback */
+    if (db) {
+      try {
+        await setDoc(doc(db, "site", "content"), data, { merge: true });
+        badge.className   = "badge badge-saved";
+        badge.textContent = "已儲存";
+        toast("變更已儲存到官網 ✓");
+      } catch(e) {
+        badge.className   = "badge badge-error";
+        badge.textContent = "儲存失敗";
+        toast("儲存失敗：" + e.message);
+      }
+    } else {
+      /* Firebase 未連線：存到 localStorage 當暫存 */
+      localStorage.setItem("wufamily_content", JSON.stringify(data));
+      badge.className   = "badge badge-saved";
+      badge.textContent = "已暫存（本機）";
+      toast("已暫存在瀏覽器 · 連線 Firebase 後可同步到官網");
+    }
+    btn.disabled = false;
+  };
+
+  async function uploadPhoto(file, name) {
+    try {
+      const storageRef = ref(storage, `photos/${name}-${Date.now()}.${file.name.split('.').pop()}`);
+      await uploadBytes(storageRef, file);
+      return await getDownloadURL(storageRef);
+    } catch(e) { return ""; }
+  }
+
+  function v(id) { const el = document.getElementById(id); return el ? el.value : ""; }
+
+  /* 載入已暫存的內容到欄位 */
+  window.addEventListener("load", () => {
+    const local = localStorage.getItem("wufamily_content");
+    if (!local) return;
+    try {
+      const d = JSON.parse(local);
+      Object.keys(d).forEach(k => { const el = document.getElementById(k); if (el) el.value = d[k]; });
+      const total = parseInt(d.progressPct ? d.progressPct * 5 : 500);
+      updateProg();
+    } catch(e) {}
+  });
+</script>
+
+<script>
+/* ── NAV PANEL ── */
+const titles = { hero:"主視覺", story:"品牌故事", preorder:"預購設定", photos:"照片管理", firebase:"Firebase 設定" };
+function show(id, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".sb-item").forEach(b => b.classList.remove("active"));
+  document.getElementById("panel-"+id).classList.add("active");
+  btn.classList.add("active");
+  document.getElementById("topTitle").textContent = titles[id];
+}
+
+/* ── DIRTY STATE ── */
+function dirty() {
+  const b = document.getElementById("saveBadge");
+  b.className   = "badge badge-unsaved";
+  b.textContent = "有未儲存的變更";
+}
+
+/* ── PROGRESS ── */
+function updateProg() {
+  const total = parseInt(document.getElementById("totalQty")?.value) || 500;
+  const sold  = parseInt(document.getElementById("soldQty")?.value)  || 0;
+  const pct   = Math.min(100, Math.round(sold / total * 100));
+  document.getElementById("progText").textContent = sold + " / " + total;
+  document.getElementById("progPct").textContent  = pct + "%";
+  document.getElementById("progFill").style.width = pct + "%";
+  dirty();
+}
+
+/* ── PHOTO PREVIEW ── */
+function previewPhoto(input, prevId, imgId, zoneId) {
+  const file = input.files[0]; if (!file) return;
+  const url  = URL.createObjectURL(file);
+  const prev = document.getElementById(prevId);
+  document.getElementById(imgId).src = url;
+  prev.classList.add("show");
+  document.getElementById(zoneId).style.display = "none";
+  dirty();
+}
+
+/* ── TOAST ── */
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove("show"), 2800);
+}
+</script>
+</body>
+</html>

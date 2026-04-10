@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吳家苦茶園 — 五十年山坡，二十年樹齡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500&family=Noto+Sans+TC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:    #1A1108;
+  --earth:  #5C3A1A;
+  --gold:   #B8893A;
+  --mist:   #8A7560;
+  --cream:  #F8F3EB;
+  --paper:  #EDE5D4;
+  --rule:   rgba(92,58,26,.1);
+  --serif:  'Noto Serif TC', serif;
+  --sans:   'Noto Sans TC', sans-serif;
+  --pad:    clamp(1.5rem, 7vw, 7rem);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  line-height: 1.8;
+  font-size: 18px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NAV ─── */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--cream);
+  border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--pad); height: 64px;
+}
+.nav-logo {
+  font-family: var(--serif); font-size: 18px;
+  font-weight: 400; letter-spacing: .1em; color: var(--ink);
+  text-decoration: none;
+}
+.nav-links { display: flex; align-items: center; gap: 32px; }
+.nav-links a {
+  font-size: 14px; color: var(--mist); letter-spacing: .04em;
+  text-decoration: none; transition: color .2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-cta {
+  padding: 8px 22px; background: var(--ink); color: var(--cream);
+  font-size: 13px; letter-spacing: .06em; border: none;
+  border-radius: 2px; cursor: pointer; text-decoration: none;
+  transition: background .2s;
+}
+.nav-cta:hover { background: var(--earth); }
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 4px;
+}
+.hamburger span { display: block; width: 22px; height: 1.5px; background: var(--ink); }
+.drawer {
+  display: none; flex-direction: column;
+  background: var(--cream); border-bottom: 1px solid var(--rule);
+}
+.drawer.open { display: flex; }
+.drawer a {
+  padding: 14px var(--pad); font-size: 16px; color: var(--ink);
+  border-bottom: 1px solid var(--rule); text-decoration: none;
+}
+
+/* ─── HERO ─── */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 64px);
+}
+.hero-left {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(3rem, 8vw, 7rem) var(--pad);
+  padding-right: clamp(2rem, 5vw, 5rem);
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; color: var(--gold); letter-spacing: .22em;
+  text-transform: uppercase; margin-bottom: 2rem;
+}
+.hero-eyebrow::before {
+  content: ''; display: block;
+  width: 28px; height: 1px; background: var(--gold);
+}
+.hero-h1 {
+  font-family: var(--serif); font-weight: 300;
+  font-size: clamp(44px, 5.5vw, 72px);
+  line-height: 1.18; letter-spacing: .02em;
+  color: var(--ink); margin-bottom: 2rem;
+}
+.hero-h1 em { font-style: normal; color: var(--earth); }
+.hero-body {
+  font-size: clamp(17px, 1.8vw, 20px);
+  color: var(--mist); line-height: 1.85;
+  max-width: 480px; margin-bottom: 2.5rem;
+}
+.hero-actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.btn-main {
+  padding: 14px 36px; background: var(--ink); color: var(--cream);
+  font-size: 15px; letter-spacing: .06em; border: none;
+  border-radius: 2px; cursor: pointer; text-decoration: none;
+  transition: background .2s; display: inline-block;
+}
+.btn-main:hover { background: var(--earth); }
+.btn-text {
+  font-size: 15px; color: var(--earth);
+  border-bottom: 1px solid var(--gold); padding-bottom: 2px;
+  text-decoration: none; letter-spacing: .03em;
+}
+.hero-stats {
+  display: flex; margin-top: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--rule); padding-top: 2rem; gap: 0;
+}
+.stat { flex: 1; padding-right: 2rem; border-right: 1px solid var(--rule); margin-right: 2rem; }
+.stat:last-child { border-right: none; padding-right: 0; margin-right: 0; }
+.stat-n {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 300; color: var(--earth); line-height: 1;
+}
+.stat-l { font-size: 12px; color: var(--mist); margin-top: 6px; letter-spacing: .08em; }
+
+/* Hero photo — slot 1 */
+.hero-right { position: relative; overflow: hidden; }
+.hero-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.hero-ph {
+  width: 100%; height: 100%; min-height: 500px;
+  background: var(--paper);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+}
+.ph-icon {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 1px solid rgba(92,58,26,.2);
+  display: flex; align-items: center; justify-content: center;
+}
+.ph-text { font-size: 12px; color: var(--mist); letter-spacing: .1em; line-height: 1.7; text-align: center; }
+.hero-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(26,17,8,.7);
+  display: flex;
+}
+.ov-stat { flex: 1; padding: 18px 22px; border-right: 1px solid rgba(255,255,255,.08); text-align: center; }
+.ov-stat:last-child { border-right: none; }
+.ov-n { font-family: var(--serif); font-size: 20px; color: #E2C37A; font-weight: 300; }
+.ov-l { font-size: 10px; color: rgba(226,195,122,.4); margin-top: 3px; letter-spacing: .1em; }
+
+/* ─── EDITORIAL SECTIONS ─── */
+.section {
+  padding: clamp(5rem, 10vw, 9rem) var(--pad);
+}
+.section-inner { max-width: 720px; }
+.section-inner.wide { max-width: 100%; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; color: var(--gold); letter-spacing: .22em;
+  text-transform: uppercase; margin-bottom: 1.5rem;
+}
+.eyebrow::before { content: ''; display: block; width: 20px; height: 1px; background: var(--gold); }
+.section-h2 {
+  font-family: var(--serif); font-weight: 300;
+  font-size: clamp(34px, 4.5vw, 56px);
+  line-height: 1.2; letter-spacing: .02em;
+  color: var(--ink); margin-bottom: 2rem;
+}
+.section-p {
+  font-size: clamp(17px, 1.8vw, 20px);
+  color: var(--mist); line-height: 1.9;
+  max-width: 620px;
+}
+.section-p + .section-p { margin-top: 1.4rem; }
+.pullquote {
+  font-family: var(--serif); font-weight: 300;
+  font-size: clamp(20px, 2.5vw, 28px);
+  color: var(--earth); line-height: 1.6; letter-spacing: .02em;
+  border-left: 2px solid var(--gold);
+  padding-left: 2rem; margin: 2.5rem 0;
+  max-width: 560px;
+}
+.pullquote cite {
+  display: block; font-size: 14px; color: var(--mist);
+  font-style: normal; margin-top: 10px;
+}
+
+/* Story: text + photo grid */
+.story-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 6vw, 6rem); align-items: center;
+}
+/* Photo slot 2 */
+.story-photo-wrap { position: relative; aspect-ratio: 4/5; border-radius: 2px; overflow: hidden; }
+.story-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.story-ph {
+  width: 100%; height: 100%;
+  background: var(--paper);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+}
+.story-accent {
+  position: absolute; bottom: -14px; right: -14px;
+  width: 80px; height: 80px;
+  border: 1.5px solid var(--gold); border-radius: 1px; opacity: .25;
+}
+
+/* ─── TIMELINE ─── */
+.tl-section { background: var(--paper); }
+.tl { margin-top: 3rem; position: relative; }
+.tl::before {
+  content: ''; position: absolute;
+  left: 5px; top: 8px; bottom: 8px;
+  width: 1px; background: rgba(184,137,58,.25);
+}
+.tl-item { display: flex; gap: 2.5rem; padding-bottom: 3rem; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot {
+  width: 11px; height: 11px; border-radius: 50%;
+  border: 1.5px solid var(--gold); background: var(--paper);
+  flex-shrink: 0; margin-top: 6px;
+}
+.tl-year { font-size: 11px; color: var(--gold); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 8px; }
+.tl-title {
+  font-family: var(--serif); font-weight: 300;
+  font-size: clamp(20px, 2.2vw, 26px);
+  color: var(--ink); margin-bottom: 10px; line-height: 1.35;
+}
+.tl-body { font-size: clamp(16px, 1.6vw, 18px); color: var(--mist); line-height: 1.85; max-width: 560px; }
+
+/* ─── PREORDER ─── */
+.preorder-section { padding: clamp(5rem, 10vw, 9rem) var(--pad); }
+.preorder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 6rem); align-items: start; }
+.progress-hd { display: flex; justify-content: space-between; font-size: 14px; color: var(--mist); margin-top: 2rem; margin-bottom: 8px; }
+.progress-bar { height: 2px; background: rgba(92,58,26,.12); border-radius: 1px; }
+.progress-fill { height: 100%; background: var(--gold); border-radius: 1px; transition: width .5s; }
+.progress-note { font-size: 13px; color: var(--gold); margin-top: 8px; letter-spacing: .04em; }
+.products { display: flex; flex-direction: column; gap: 14px; margin-top: 2rem; }
+.product {
+  background: var(--cream); border: 1px solid rgba(92,58,26,.12);
+  border-radius: 2px; padding: 20px 24px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+}
+.product.featured { border-color: var(--gold); }
+.p-tag { font-size: 10px; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 5px; }
+.p-name { font-size: 17px; font-weight: 400; color: var(--ink); margin-bottom: 3px; }
+.p-note { font-size: 13px; color: var(--mist); }
+.p-price { font-family: var(--serif); font-size: 26px; font-weight: 300; color: var(--earth); white-space: nowrap; text-align: right; }
+.p-price small { display: block; font-size: 12px; color: var(--mist); font-family: var(--sans); margin-top: 3px; }
+.preorder-note {
+  margin-top: 1.8rem; padding: 20px 24px;
+  background: rgba(184,137,58,.07);
+  border-left: 2px solid var(--gold); border-radius: 0 2px 2px 0;
+  font-size: 16px; color: var(--mist); line-height: 1.8;
+}
+.preorder-note strong { color: var(--ink); font-weight: 400; }
+
+/* ─── PROCESS ─── */
+.process-section { background: var(--paper); padding: clamp(5rem, 10vw, 9rem) var(--pad); }
+.process-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; margin-top: 3.5rem; }
+.process-step { padding: clamp(1.5rem, 2.5vw, 2.5rem); border-right: 1px solid var(--rule); }
+.process-step:last-child { border-right: none; }
+.p-num { font-family: var(--serif); font-size: 40px; font-weight: 300; color: rgba(184,137,58,.18); line-height: 1; margin-bottom: 1.2rem; }
+.p-title { font-size: 17px; font-weight: 400; color: var(--ink); margin-bottom: 8px; }
+.p-body { font-size: 15px; color: var(--mist); line-height: 1.75; }
+
+/* ─── NOTIFY ─── */
+.notify { background: var(--ink); padding: clamp(4rem, 8vw, 7rem) var(--pad); }
+.notify-inner { max-width: 720px; }
+.notify-h {
+  font-family: var(--serif); font-weight: 300;
+  font-size: clamp(32px, 4vw, 52px);
+  color: var(--cream); line-height: 1.25; letter-spacing: .02em;
+  margin-bottom: 1.2rem;
+}
+.notify-sub { font-size: clamp(16px, 1.6vw, 18px); color: rgba(248,243,235,.55); margin-bottom: 2.5rem; line-height: 1.7; }
+.notify-form { display: flex; gap: 0; max-width: 480px; }
+.notify-input {
+  flex: 1; padding: 14px 18px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15);
+  color: var(--cream); font-family: var(--sans); font-size: 15px; font-weight: 300;
+  border-radius: 2px 0 0 2px; outline: none; transition: border-color .2s;
+}
+.notify-input::placeholder { color: rgba(248,243,235,.3); }
+.notify-input:focus { border-color: var(--gold); }
+.notify-btn {
+  padding: 14px 24px; background: var(--gold); border: none;
+  color: var(--ink); font-size: 14px; letter-spacing: .06em;
+  cursor: pointer; border-radius: 0 2px 2px 0; transition: background .2s; white-space: nowrap;
+}
+.notify-btn:hover { background: #D4A843; }
+
+/* ─── FOOTER ─── */
+footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.05); padding: clamp(2.5rem, 5vw, 4rem) var(--pad); }
+.footer-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem; margin-bottom: 2.5rem; }
+.footer-brand { font-family: var(--serif); font-size: 20px; color: rgba(226,195,122,.75); letter-spacing: .1em; margin-bottom: 8px; }
+.footer-sub { font-size: 12px; color: rgba(226,195,122,.28); letter-spacing: .08em; }
+.footer-nav { display: flex; flex-direction: column; gap: 10px; text-align: right; }
+.footer-nav a { font-size: 14px; color: rgba(226,195,122,.35); text-decoration: none; letter-spacing: .04em; transition: color .2s; }
+.footer-nav a:hover { color: rgba(226,195,122,.7); }
+.footer-copy { border-top: 1px solid rgba(255,255,255,.05); padding-top: 2rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: rgba(226,195,122,.2); letter-spacing: .05em; }
+hr.rule { border: none; border-top: 1px solid var(--rule); }
+
+/* ─── FADE IN ─── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
+.fade { opacity: 0; }
+.fade.in { animation: fadeUp .65s ease forwards; }
+.d1 { animation-delay: .08s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .28s; } .d4 { animation-delay: .38s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-right { height: 65vw; max-height: 480px; }
+  .hero-left { padding-bottom: 3rem; }
+  .hero-stats { display: none; }
+  .story-grid { grid-template-columns: 1fr; }
+  .story-photo-wrap { aspect-ratio: 16/9; }
+  .preorder-grid { grid-template-columns: 1fr; }
+  .process-grid { grid-template-columns: 1fr 1fr; }
+  .process-step:nth-child(2) { border-right: none; }
+  .process-step:nth-child(3) { border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+  .process-step:nth-child(4) { border-top: 1px solid var(--rule); }
+}
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .process-grid { grid-template-columns: 1fr; }
+  .process-step { border-right: none !important; border-top: 1px solid var(--rule) !important; }
+  .process-step:first-child { border-top: none !important; }
+  .footer-row { flex-direction: column; align-items: flex-start; }
+  .footer-nav { text-align: left; }
+  .notify-form { flex-direction: column; }
+  .notify-input { border-radius: 2px; }
+  .notify-btn { border-radius: 2px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#" class="nav-logo" id="site-name">吳家苦茶園</a>
+  <div class="nav-links">
+    <a href="#story">品牌故事</a>
+    <a href="#preorder">預購資訊</a>
+    <a href="#preorder" class="nav-cta">本季預購</a>
+    <button class="hamburger" id="ham" aria-label="選單">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<nav class="drawer" id="drawer">
+  <a href="#story">品牌故事</a>
+  <a href="#preorder">預購資訊</a>
+  <a href="#preorder" style="color:var(--earth)">本季預購 →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow fade d1" id="hero-eyebrow">2025 秋冬採收季 · 候補名單開放中</div>
+    <h1 class="hero-h1 fade d2">
+      <span id="hero-h1-l1">阿公種下的樹</span><br>
+      <em id="hero-h1-em">二十年後</em>，<span id="hero-h1-l3">結了果</span>
+    </h1>
+    <p class="hero-body fade d3" id="hero-body">
+      1975 年，吳家阿公阿嬤在山坡上一顆一顆親手種下苦茶樹。
+      五十年過去，那片山坡的樹已超過二十年樹齡。
+      產量看天，不看訂單。
+    </p>
+    <div class="hero-actions fade d4">
+      <a href="#preorder" class="btn-main">加入預購候補名單</a>
+      <a href="#story" class="btn-text">了解吳家的故事</a>
+    </div>
+    <div class="hero-stats fade d4">
+      <div class="stat">
+        <div class="stat-n" id="stat-1-n">50 年</div>
+        <div class="stat-l" id="stat-1-l">家族農園</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n" id="stat-2-n">20 年+</div>
+        <div class="stat-l" id="stat-2-l">苦茶樹樹齡</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n" id="stat-3-n">秋冬限量</div>
+        <div class="stat-l" id="stat-3-l">預購制出貨</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 照片 1：Hero 主視覺 -->
+  <div class="hero-right">
+    <!--
+      【換照片說明】
+      有照片時，移除下方 <div class="hero-ph">...</div>，改成：
+      <img class="hero-img" src="photos/hero.jpg" alt="吳家苦茶園山坡">
+      建議：山坡全景或採收情境，直向或橫向均可
+    -->
+    <div class="hero-ph">
+      <div class="ph-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color:var(--mist)">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+      </div>
+      <div class="ph-text">
+        【照片 1】主視覺<br>
+        建議：山坡全景或採收情境
+      </div>
+    </div>
+    <div class="hero-overlay">
+      <div class="ov-stat"><div class="ov-n">50年</div><div class="ov-l">家族農園</div></div>
+      <div class="ov-stat"><div class="ov-n">20年+</div><div class="ov-l">苦茶樹樹齡</div></div>
+      <div class="ov-stat"><div class="ov-n">限量</div><div class="ov-l">預購制出貨</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- STORY -->
+<section class="section" id="story">
+  <div class="story-grid">
+
+    <!-- 照片 2：故事配圖 -->
+    <div class="story-photo-wrap">
+      <!--
+        【換照片說明】
+        有照片時，移除下方 <div class="story-ph">，改成：
+        <img class="story-img" src="photos/story.jpg" alt="吳家阿公阿嬤">
+        建議：阿公阿嬤舊照、農園老照、或手部特寫
+      -->
+      <div class="story-ph">
+        <div class="ph-icon" style="border-color:rgba(92,58,26,.2)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color:var(--mist)">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="M21 15l-5-5L5 21"/>
+          </svg>
+        </div>
+        <div class="ph-text" style="color:var(--earth)">
+          【照片 2】品牌故事<br>
+          建議：阿公阿嬤或農園老照
+        </div>
+      </div>
+      <div class="story-accent"></div>
+    </div>
+
+    <div class="section-inner">
+      <div class="eyebrow">品牌故事</div>
+      <h2 class="section-h2" id="story-title">一顆一顆<br>親手種下</h2>
+      <p class="section-p" id="story-p1">
+        1975 年，吳家阿公阿嬤在台灣南部的山坡上，用雙手種下第一批苦茶樹苗。
+        那個年代沒有農藥、沒有進口油，只有對土地的信任與耐心。
+      </p>
+      <blockquote class="pullquote">
+        <span id="story-quote">「好的油不用說，吃了就知道。」</span>
+        <cite id="story-cite">— 吳家阿公</cite>
+      </blockquote>
+      <p class="section-p" id="story-p2">
+        苦茶樹要超過二十年才能結出最飽滿的果實。
+        我們從不催生長，讓每一棵樹按自己的節奏成熟。
+        今天，那片山坡的每一棵樹都已超過二十歲。
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- TIMELINE -->
+<section class="section tl-section">
+  <div class="section-inner">
+    <div class="eyebrow">五十年的時光</div>
+    <h2 class="section-h2">一個家族與<br>一片山坡</h2>
+  </div>
+  <div class="section-inner" style="max-width:680px; margin-top:0">
+    <div class="tl" id="timeline">
+      <div class="tl-item fade">
+        <div class="tl-dot"></div>
+        <div>
+          <div class="tl-year">1975 · 種下</div>
+          <div class="tl-title">阿公阿嬤親手種下第一批苦茶樹</div>
+          <p class="tl-body">山坡上沒有機器，只有兩雙手和一份對好油的堅持。那時他們說，要等二十年。他們等了。</p>
+        </div>
+      </div>
+      <div class="tl-item fade">
+        <div class="tl-dot"></div>
+        <div>
+          <div class="tl-year">二十年後 · 成熟</div>
+          <div class="tl-title">第一批果實，榨出第一瓶油</div>
+          <p class="tl-body">二十年樹齡的苦茶樹，結出特別飽滿的果實。油酸含量遠高於一般苦茶樹。阿公說，值得等。</p>
+        </div>
+      </div>
+      <div class="tl-item fade">
+        <div class="tl-dot"></div>
+        <div>
+          <div class="tl-year">長期以來 · 只給家人</div>
+          <div class="tl-title">近乎成本價，只賣親朋好友</div>
+          <p class="tl-body">多年來從沒想過要賣。直到我們決定，好東西不應該只有家人才能吃到。</p>
+        </div>
+      </div>
+      <div class="tl-item fade">
+        <div class="tl-dot"></div>
+        <div>
+          <div class="tl-year">每年秋冬 · 採收</div>
+          <div class="tl-title">產量看天，不看訂單</div>
+          <p class="tl-body">今年收多少果，就榨多少油，就賣多少瓶。賣完了，就等明年的樹。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- PREORDER -->
+<section class="preorder-section" id="preorder">
+  <div class="preorder-grid">
+    <div>
+      <div class="eyebrow">2025 秋冬季</div>
+      <h2 class="section-h2" id="preorder-title">今年的採收<br>秋天才開始</h2>
+      <p class="section-p" id="preorder-body">
+        苦茶籽秋季採收，現在加入候補名單，採收完成後第一時間通知你開放預購。
+        限量不備庫存，先到先得。
+      </p>
+      <div class="progress-hd">
+        <span id="progress-label">候補名單</span>
+        <span id="progress-total">目標 500 瓶</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:38%"></div>
+      </div>
+      <div class="progress-note" id="progress-note">已有 190 人登記候補 · 隨時可取消</div>
+      <div class="preorder-note" id="preorder-note">
+        <strong>預購流程：</strong>登記後不需立刻付款。採收完成後通知你確認訂單、付訂金 50% 鎖單，出貨前付尾款。每瓶附採收日期、批次編號與手寫感謝卡。
+      </div>
+    </div>
+    <div>
+      <div class="products" id="products-list">
+        <div class="product">
+          <div>
+            <div class="p-tag">新客首選</div>
+            <div class="p-name">試用款 100ml</div>
+            <div class="p-note">附品牌故事卡 · 免運</div>
+          </div>
+          <div class="p-price">$980 <small>$9.8 / ml</small></div>
+        </div>
+        <div class="product featured">
+          <div>
+            <div class="p-tag">主力推薦</div>
+            <div class="p-name">經典款 250ml</div>
+            <div class="p-note">手寫感謝卡 · 採收紀錄 · 免運</div>
+          </div>
+          <div class="p-price">$2,200 <small>$8.8 / ml</small></div>
+        </div>
+        <div class="product">
+          <div>
+            <div class="p-tag">節慶送禮</div>
+            <div class="p-name">禮盒款 250ml × 2</div>
+            <div class="p-note">手工木盒 · 提袋 · 故事冊</div>
+          </div>
+          <div class="p-price">$4,800 <small>$9.6 / ml</small></div>
+        </div>
+      </div>
+      <!-- 預購候補表單 — Netlify Form -->
+      <form id="preorderForm"
+            name="preorder-waitlist" method="POST"
+            data-netlify="true"
+            data-netlify-honeypot="bot-field"
+            onsubmit="handlePreorder(event)"
+            style="margin-top:1.5rem">
+        <input type="hidden" name="form-name" value="preorder-waitlist">
+        <input type="hidden" name="bot-field" style="display:none">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <input type="text" name="name" placeholder="你的姓名" required
+                 style="padding:13px 16px;border:1px solid rgba(92,58,26,.15);border-radius:2px;background:var(--cream);font-family:var(--sans);font-size:15px;font-weight:300;color:var(--ink);outline:none;transition:border-color .2s"
+                 onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='rgba(92,58,26,.15)'">
+          <input type="email" name="email" placeholder="email（採收通知用）" required
+                 style="padding:13px 16px;border:1px solid rgba(92,58,26,.15);border-radius:2px;background:var(--cream);font-family:var(--sans);font-size:15px;font-weight:300;color:var(--ink);outline:none;transition:border-color .2s"
+                 onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='rgba(92,58,26,.15)'">
+          <select name="product"
+                  style="padding:13px 16px;border:1px solid rgba(92,58,26,.15);border-radius:2px;background:var(--cream);font-family:var(--sans);font-size:15px;font-weight:300;color:var(--ink);outline:none;appearance:none;cursor:pointer">
+            <option value="">預計購買品項（選填）</option>
+            <option value="100ml">試用款 100ml — $980</option>
+            <option value="250ml">經典款 250ml — $2,200</option>
+            <option value="giftbox">禮盒款 250ml×2 — $4,800</option>
+          </select>
+          <button type="submit" id="preorderBtn"
+                  style="padding:15px;background:var(--ink);color:var(--cream);font-size:15px;letter-spacing:.06em;border:none;border-radius:2px;cursor:pointer;transition:background .2s"
+                  onmouseover="this.style.background='var(--earth)'"
+                  onmouseout="this.style.background='var(--ink)'">
+            立即登記候補名單 →
+          </button>
+        </div>
+      </form>
+      <p style="font-size:13px;color:var(--mist);text-align:center;margin-top:10px;line-height:1.6">
+        登記不代表購買，採收後再確認
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section">
+  <div class="section-inner">
+    <div class="eyebrow">從山坡到廚房</div>
+    <h2 class="section-h2">每一步，<br>都是五十年的累積</h2>
+  </div>
+  <div class="process-grid" style="margin-top:3.5rem">
+    <div class="process-step">
+      <div class="p-num">01</div>
+      <div class="p-title">手工採收</div>
+      <p class="p-body">每年秋冬，只採成熟飽滿的果實。不催熟、不搶收，按樹的節奏走。</p>
+    </div>
+    <div class="process-step">
+      <div class="p-num">02</div>
+      <div class="p-title">日曬乾燥</div>
+      <p class="p-body">採收後自然日曬數日，讓水分緩慢散去，保留最完整的風味。</p>
+    </div>
+    <div class="process-step">
+      <div class="p-num">03</div>
+      <div class="p-title">冷壓初榨</div>
+      <p class="p-body">低溫冷壓，不加熱不精製，保留苦茶油完整的油酸與抗氧化成分。</p>
+    </div>
+    <div class="process-step">
+      <div class="p-num">04</div>
+      <div class="p-title">裝瓶直送</div>
+      <p class="p-body">附採收日期與批次編號，讓你知道這瓶油來自哪一天的山坡。</p>
+    </div>
+  </div>
+</section>
+
+<!-- NOTIFY — Netlify Form -->
+<section class="notify">
+  <div class="notify-inner">
+    <div class="notify-h" id="notifyTitle">今年賣完就沒了</div>
+    <div class="notify-sub" id="notifySub">留下 email，採收開放預購時第一個通知你</div>
+    <form class="notify-form" id="notifyForm"
+          name="waitlist" method="POST"
+          data-netlify="true"
+          data-netlify-honeypot="bot-field"
+          onsubmit="handleNotify(event)">
+      <input type="hidden" name="form-name" value="waitlist">
+      <input type="hidden" name="bot-field" style="display:none">
+      <input class="notify-input" type="email" name="email"
+             id="notifyEmail" placeholder="your@email.com" required>
+      <button class="notify-btn" type="submit" id="notifyBtn">通知我</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-row">
+    <div>
+      <div class="footer-brand">吳家苦茶園</div>
+      <div class="footer-sub">Wu Family Camellia Oil · Est. 1975</div>
+    </div>
+    <nav class="footer-nav">
+      <a href="#story">品牌故事</a>
+      <a href="#preorder">預購資訊</a>
+      <a href="https://instagram.com/" target="_blank">Instagram</a>
+      <a href="/cdn-cgi/l/email-protection#0d627f69687f4d7a786b6c60646174236e626023797a">聯絡我們</a>
+    </nav>
+  </div>
+  <div class="footer-copy">
+    <span>© 2025 吳家苦茶園</span>
+    <span>產量多少，賣多少瓶</span>
+  </div>
+</footer>
+
+<!-- ── Firebase SDK ── -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  /*
+  ════════════════════════════════════════
+  【給朋友的說明】
+  1. 到 https://console.firebase.google.com 建立專案
+  2. 建立 Firestore 資料庫（測試模式即可）
+  3. 把下面的 firebaseConfig 換成你的專案設定
+  4. 在 Firestore 建立 collection "site"，document "content"
+     欄位對應後台的所有文字欄位（見後台 admin.html）
+  ════════════════════════════════════════
+  */
+  const firebaseConfig = {
+    apiKey:            "YOUR_API_KEY",
+    authDomain:        "YOUR_PROJECT.firebaseapp.com",
+    projectId:         "YOUR_PROJECT_ID",
+    storageBucket:     "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId:             "YOUR_APP_ID"
+  };
+
+  async function loadContent() {
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db  = getFirestore(app);
+      const snap = await getDoc(doc(db, "site", "content"));
+      if (!snap.exists()) return;
+      const d = snap.data();
+
+      /* 套用文字到頁面 */
+      const set = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+      set("site-name",      d.siteName);
+      set("hero-eyebrow",   d.heroEyebrow);
+      set("hero-h1-l1",     d.heroH1L1);
+      set("hero-h1-em",     d.heroH1Em);
+      set("hero-h1-l3",     d.heroH1L3);
+      set("hero-body",      d.heroBody);
+      set("stat-1-n",       d.stat1N);
+      set("stat-1-l",       d.stat1L);
+      set("stat-2-n",       d.stat2N);
+      set("stat-2-l",       d.stat2L);
+      set("stat-3-n",       d.stat3N);
+      set("stat-3-l",       d.stat3L);
+      set("story-title",    d.storyTitle);
+      set("story-p1",       d.storyP1);
+      set("story-quote",    d.storyQuote);
+      set("story-cite",     d.storyCite);
+      set("story-p2",       d.storyP2);
+      set("preorder-title", d.preorderTitle);
+      set("preorder-body",  d.preorderBody);
+      set("progress-note",  d.progressNote);
+      set("preorder-note",  d.preorderNote);
+
+      /* 進度條 */
+      if (d.progressPct) {
+        document.getElementById("progress-fill").style.width = d.progressPct + "%";
+      }
+
+      /* 照片 */
+      if (d.heroPhotoUrl) {
+        const wrap = document.querySelector(".hero-right");
+        wrap.innerHTML = `<img class="hero-img" src="${d.heroPhotoUrl}" alt="吳家苦茶園">
+          <div class="hero-overlay">
+            <div class="ov-stat"><div class="ov-n">${d.stat1N||'50年'}</div><div class="ov-l">${d.stat1L||'家族農園'}</div></div>
+            <div class="ov-stat"><div class="ov-n">${d.stat2N||'20年+'}</div><div class="ov-l">${d.stat2L||'苦茶樹樹齡'}</div></div>
+            <div class="ov-stat"><div class="ov-n">${d.stat3N||'限量'}</div><div class="ov-l">${d.stat3L||'預購制出貨'}</div></div>
+          </div>`;
+      }
+      if (d.storyPhotoUrl) {
+        const wrap = document.querySelector(".story-photo-wrap");
+        wrap.innerHTML = `<img class="story-img" src="${d.storyPhotoUrl}" alt="品牌故事">
+          <div class="story-accent"></div>`;
+      }
+    } catch(e) {
+      /* Firebase 未設定時靜默略過，顯示預設文字 */
+      console.log("Firebase 尚未設定，顯示預設內容");
+    }
+  }
+
+  loadContent();
+</script>
+
+<script>
+  /* hamburger */
+  document.getElementById("ham").addEventListener("click", () => {
+    document.getElementById("drawer").classList.toggle("open");
+  });
+  document.querySelectorAll(".drawer a").forEach(a =>
+    a.addEventListener("click", () => document.getElementById("drawer").classList.remove("open"))
+  );
+
+  /* scroll fade */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".fade").forEach(el => io.observe(el));
+
+  /* ── Netlify 表單送出 helper ── */
+  function netlifySubmit(form) {
+    return fetch("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(new FormData(form)).toString()
+    });
+  }
+
+  /* notify band form */
+  function handleNotify(e) {
+    e.preventDefault();
+    const form = document.getElementById("notifyForm");
+    const btn  = document.getElementById("notifyBtn");
+    btn.textContent = "送出中…"; btn.disabled = true;
+    netlifySubmit(form)
+      .finally(() => {
+        btn.textContent      = "已登記 ✓";
+        btn.style.background = "#2A5A18";
+        document.getElementById("notifyTitle").textContent = "已收到，秋天見！";
+        document.getElementById("notifySub").textContent   = "採收完成後我們會第一時間寄信通知你。";
+      });
+  }
+
+  /* preorder waitlist form */
+  function handlePreorder(e) {
+    e.preventDefault();
+    const form = document.getElementById("preorderForm");
+    const btn  = document.getElementById("preorderBtn");
+    btn.textContent = "登記中…"; btn.disabled = true;
+    netlifySubmit(form)
+      .finally(() => {
+        form.innerHTML = `
+          <div style="text-align:center;padding:2.5rem 0">
+            <div style="font-family:var(--serif);font-size:26px;color:var(--earth);margin-bottom:12px;font-weight:300">已登記成功</div>
+            <div style="font-size:16px;color:var(--mist);line-height:1.85">
+              採收完成後，我們會寄信通知你開放預購。<br>感謝你願意等這瓶油。
+            </div>
+          </div>`;
+      });
+  }
+</script>
+</body>
+</html>
